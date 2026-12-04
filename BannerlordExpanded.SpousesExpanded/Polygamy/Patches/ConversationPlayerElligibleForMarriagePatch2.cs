@@ -10,7 +10,7 @@ namespace BannerlordExpanded.SpousesExpanded.Polygamy.Patches
         [HarmonyPostfix]
         static void Postfix(ref bool __result)
         {
-            __result = true;
+            __result = PolygamyMarriageEligibility.Evaluate(__result);
         }
     }
 }

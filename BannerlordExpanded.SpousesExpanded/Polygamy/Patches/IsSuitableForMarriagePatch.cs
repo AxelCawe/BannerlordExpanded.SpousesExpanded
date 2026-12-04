@@ -12,24 +12,14 @@ namespace BannerlordExpanded.SpousesExpanded.Polygamy.Patches
         [HarmonyPostfix]
         static void Postfix(ref bool __result, Hero maidenOrSuitor)
         {
-            if (!__result)
-            {
-                if (maidenOrSuitor == Hero.MainHero)
-                {
+            if (maidenOrSuitor == null) return;
 
-                    __result = true;
-                }
+            var registry = Campaign.Current?.GetCampaignBehavior<PlayerPolygamyBehavior>();
+            if (registry == null) return;
 
-            }
+            if (!__result && maidenOrSuitor == Hero.MainHero && maidenOrSuitor.IsActive) __result = true;
 
-            if (__result)
-            {
-                if (Campaign.Current.GetCampaignBehavior<PlayerPolygamyBehavior>().IsSpouse(maidenOrSuitor))
-                {
-                    __result = false;
-                }
-            }
-
+            if (__result && registry.IsSpouse(maidenOrSuitor)) __result = false;
         }
     }
 }

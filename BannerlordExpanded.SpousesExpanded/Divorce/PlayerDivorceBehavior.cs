@@ -29,7 +29,8 @@ namespace BannerlordExpanded.SpousesExpanded.Divorce
             gameStarter.AddPlayerLine("BannerlordExpandedSpousesExpanded_SpouseDialog_DivorceConfirmation_Yes", "BannerlordExpandedSpousesExpanded_SpouseDialog_DivorceConfirmation", "hero_leave", "{=BannerlordExpandedSpousesExpanded_SpouseDialog_DivorceConfirmation_Yes}Yes, I am sure.", null,
                 () =>
                 {
-                    Divorce(Hero.OneToOneConversationHero);
+                    if (Hero.OneToOneConversationHero != null)
+                        Divorce(Hero.OneToOneConversationHero);
                 });
 
             gameStarter.AddPlayerLine("BannerlordExpandedSpousesExpanded_SpouseDialog_DivorceConfirmation_No", "BannerlordExpandedSpousesExpanded_SpouseDialog_DivorceConfirmation", "lord_pretalk", "{=BannerlordExpandedSpousesExpanded_SpouseDialog_DivorceConfirmation_No}No, I was just joking with you!", null, null);
@@ -37,6 +38,8 @@ namespace BannerlordExpanded.SpousesExpanded.Divorce
 
         void Divorce(Hero hero)
         {
+            if (hero == null) return;
+
             if (SpousesExpandedUtil.DivorceHero(hero))
             {
 

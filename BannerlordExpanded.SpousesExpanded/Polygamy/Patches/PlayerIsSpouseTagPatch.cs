@@ -12,9 +12,9 @@ namespace BannerlordExpanded.SpousesExpanded.Polygamy.Patches
         [HarmonyPostfix]
         static void Postfix(ref bool __result, CharacterObject character)
         {
-            if (!__result)
+            if (!__result && character != null && character.IsHero && character.HeroObject != null)
             {
-                __result = (character.IsHero && SpousesExpandedUtil.IsPlayerSpouse(character.HeroObject));
+                __result = SpousesExpandedUtil.IsPlayerSpouse(character.HeroObject);
             }
         }
     }

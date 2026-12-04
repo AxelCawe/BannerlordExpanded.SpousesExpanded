@@ -34,24 +34,37 @@ namespace BannerlordExpanded.SpousesExpanded
             if (!harmonyPatched)
             {
                 Harmony harmony = new Harmony("BannerlordExpanded.SpousesExpanded");
+                var assembly = Assembly.GetExecutingAssembly();
 
-                if (MCMSettings.Instance.PolygamyEnabled)
-                    harmony.PatchCategory(Assembly.GetExecutingAssembly(), "PolygamyModule");
-                if (MCMSettings.Instance.PregnancyAgeEnabled)
-                    harmony.PatchCategory(Assembly.GetExecutingAssembly(), "PregnancyAge");
-                if (MCMSettings.Instance.PregnancyDurationEnabled)
-                    harmony.PatchCategory(Assembly.GetExecutingAssembly(), "PregnancyDuration");
-                if (MCMSettings.Instance.CustomFemaleOffSpringEnabled)
-                    harmony.PatchCategory(Assembly.GetExecutingAssembly(), "FemaleOffSpring");
-                if (MCMSettings.Instance.CustomMortalityInLaborEnabled)
-                    harmony.PatchCategory(Assembly.GetExecutingAssembly(), "MaternalMortalityInLabor");
-                if (MCMSettings.Instance.CustomStillBirthEnabled)
-                    harmony.PatchCategory(Assembly.GetExecutingAssembly(), "StillBirth");
-                if (MCMSettings.Instance.CustomTwinProbabilityEnabled)
-                    harmony.PatchCategory(Assembly.GetExecutingAssembly(), "TwinProbability");
-                if (MCMSettings.Instance.PregnancyChanceEnabled)
-                    harmony.PatchCategory(Assembly.GetExecutingAssembly(), "PregnancyChance");
-                harmony.PatchAllUncategorized(Assembly.GetExecutingAssembly());
+                var settings = MCMSettings.Instance;
+                if (settings != null)
+                {
+                    if (settings.PolygamyEnabled)
+                        TryPatchCategory(harmony, assembly, "PolygamyModule");
+                    if (settings.PregnancyAgeEnabled)
+                        TryPatchCategory(harmony, assembly, "PregnancyAge");
+                    if (settings.PregnancyDurationEnabled)
+                        TryPatchCategory(harmony, assembly, "PregnancyDuration");
+                    if (settings.CustomFemaleOffSpringEnabled)
+                        TryPatchCategory(harmony, assembly, "FemaleOffSpring");
+                    if (settings.CustomMortalityInLaborEnabled)
+                        TryPatchCategory(harmony, assembly, "MaternalMortalityInLabor");
+                    if (settings.CustomStillBirthEnabled)
+                        TryPatchCategory(harmony, assembly, "StillBirth");
+                    if (settings.CustomTwinProbabilityEnabled)
+                        TryPatchCategory(harmony, assembly, "TwinProbability");
+                    if (settings.PregnancyChanceEnabled)
+                        TryPatchCategory(harmony, assembly, "PregnancyChance");
+                }
+
+                try
+                {
+                    harmony.PatchAllUncategorized(assembly);
+                }
+                catch (System.Exception ex)
+                {
+                    TaleWorlds.Library.Debug.Print($"[BannerlordExpanded.SpousesExpanded] Failed to patch uncategorized methods: {ex}");
+                }
                 //harmony.PatchAll(Assembly.GetExecutingAssembly());
 
                 harmonyPatched = true;
@@ -67,26 +80,41 @@ namespace BannerlordExpanded.SpousesExpanded
 
         private void AddBehaviors(CampaignGameStarter gameStarter)
         {
+            var settings = MCMSettings.Instance;
+            if (settings == null) return;
+
             gameStarter.AddBehavior(new BaseWifeDialogBehavior());
 
-            if (MCMSettings.Instance.PolygamyEnabled)
+            if (settings.PolygamyEnabled)
             {
                 gameStarter.AddBehavior(new PlayerPolygamyBehavior());
                 gameStarter.AddBehavior(new PlayerPolygamySetMainSpouseBehavior());
             }
-            if (MCMSettings.Instance.DontWantEldestMemberEnabled)
+            if (settings.DontWantEldestMemberEnabled)
             {
                 gameStarter.AddBehavior(new DontWantEldestMemberBehavior());
             }
-            if (MCMSettings.Instance.MarriageOfferForPlayerEnabled)
+            if (settings.MarriageOfferForPlayerEnabled)
             {
                 gameStarter.AddBehavior(new MarriageOfferForPlayerBehavior());
             }
-            if (MCMSettings.Instance.DivorceEnabled)
+            if (settings.DivorceEnabled)
             {
                 gameStarter.AddBehavior(new PlayerDivorceBehavior());
             }
 
+        }
+
+        private static void TryPatchCategory(Harmony harmony, Assembly assembly, string category)
+        {
+            try
+            {
+                harmony.PatchCategory(assembly, category);
+            }
+            catch (System.Exception ex)
+            {
+                TaleWorlds.Library.Debug.Print($"[BannerlordExpanded.SpousesExpanded] Failed to patch category '{category}': {ex}");
+            }
         }
     }
 }

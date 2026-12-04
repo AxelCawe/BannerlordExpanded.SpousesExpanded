@@ -15,22 +15,44 @@ namespace BannerlordExpanded.SpousesExpanded.Polygamy.Patches
         [HarmonyPostfix]
         static void Postfix(EncyclopediaHeroPageVM __instance, EncyclopediaPageArgs args)
         {
-            if (AccessTools.Field(typeof(EncyclopediaHeroPageVM), "_hero").GetValue(__instance) == Hero.MainHero)
+            if (__instance == null || Hero.MainHero == null)
             {
-                FieldInfo field = AccessTools.Field(typeof(EncyclopediaHeroPageVM), "_allRelatedHeroes");
-                List<Hero> allRelatedHeroes = field.GetValue(__instance) as List<Hero>;
-                List<Hero> spouses = Campaign.Current.GetCampaignBehavior<PlayerPolygamyBehavior>().GetPlayerSpouses();
-                foreach (Hero spouse in spouses)
+                return;
+            }
+
+            FieldInfo heroField = AccessTools.Field(typeof(EncyclopediaHeroPageVM), "_hero");
+            if (heroField?.GetValue(__instance) != Hero.MainHero)
+            {
+                return;
+            }
+
+            PlayerPolygamyBehavior registry = Campaign.Current?.GetCampaignBehavior<PlayerPolygamyBehavior>();
+            if (registry == null)
+            {
+                return;
+            }
+
+            FieldInfo field = AccessTools.Field(typeof(EncyclopediaHeroPageVM), "_allRelatedHeroes");
+            if (!(field?.GetValue(__instance) is List<Hero> allRelatedHeroes))
+            {
+                return;
+            }
+
+            bool added = false;
+            foreach (Hero spouse in registry.GetAllSpouses())
+            {
+                if (spouse != null && !allRelatedHeroes.Contains(spouse))
                 {
-                    if (!allRelatedHeroes.Contains(spouse))
-                    {
-                        allRelatedHeroes.Add(spouse);
-                    }
+                    allRelatedHeroes.Add(spouse);
+                    added = true;
                 }
+            }
+
+            if (added)
+            {
                 field.SetValue(__instance, allRelatedHeroes);
                 __instance.RefreshValues();
             }
-
         }
     }
 }

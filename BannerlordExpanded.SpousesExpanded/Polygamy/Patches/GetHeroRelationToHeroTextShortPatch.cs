@@ -13,46 +13,56 @@ namespace BannerlordExpanded.SpousesExpanded.Polygamy.Patches
     [HarmonyPatch(typeof(ConversationHelper), "GetHeroRelationToHeroTextShort")]
     static class GetHeroRelationToHeroTextShortPatch
     {
-        static bool IsPlayerSpouse(Hero hero)
-        {
-            return Campaign.Current.GetCampaignBehavior<PlayerPolygamyBehavior>().IsSpouse(hero);
-        }
-
-        static MBList<Hero> GetPlayerSpouses()
-        {
-            return Campaign.Current.GetCampaignBehavior<PlayerPolygamyBehavior>().GetPlayerSpouses();
-        }
-
         [HarmonyPostfix]
         static void Postfix(ref string __result, Hero queriedHero, Hero baseHero, bool uppercaseFirst)
         {
-            if (Campaign.Current.GetCampaignBehavior<PlayerPolygamyBehavior>() == null || queriedHero == null || baseHero == null)
+            var registry = Campaign.Current?.GetCampaignBehavior<PlayerPolygamyBehavior>();
+            if (registry == null || Hero.MainHero == null || queriedHero == null || baseHero == null)
             {
                 return;
             }
 
             TextObject textObject = null;
 
-            if (baseHero == Hero.MainHero && IsPlayerSpouse(queriedHero) || queriedHero == Hero.MainHero && IsPlayerSpouse(baseHero))
+            if (baseHero == Hero.MainHero && registry.IsSpouse(queriedHero) || queriedHero == Hero.MainHero && registry.IsSpouse(baseHero))
             {
                 textObject = GameTexts.FindText("str_spouse", null);
             }
-            else if (baseHero == Hero.MainHero && IsPlayerSpouse(queriedHero) && queriedHero.Father == queriedHero)
+            else if (baseHero == Hero.MainHero)
             {
-                textObject = (!queriedHero.IsFemale ? GameTexts.FindText("str_husband_fatherinlaw", null) : GameTexts.FindText("str_wife_fatherinlaw", null));
-            }
-            else if (baseHero == Hero.MainHero && IsPlayerSpouse(queriedHero) && queriedHero.Mother == queriedHero)
-            {
-                textObject = (!queriedHero.IsFemale ? GameTexts.FindText("str_husband_motherinlaw", null) : GameTexts.FindText("str_wife_motherinlaw", null));
-            }
-            else if (baseHero == Hero.MainHero && GetPlayerSpouses() != null && GetPlayerSpouses().Any((Hero spouse) => spouse.Siblings.Contains(queriedHero)))
-            {
-                textObject = (baseHero.IsFemale ? GameTexts.FindText(queriedHero.IsFemale ? "str_husband_sisterinlaw" : "str_husband_brotherinlaw", null) : GameTexts.FindText(queriedHero.IsFemale ? "str_wife_sisterinlaw" : "str_wife_brotherinlaw", null));
+                foreach (Hero spouse in registry.GetAllSpouses())
+                {
+                    if (spouse == null || !spouse.IsAlive)
+                    {
+                        continue;
+                    }
+
+                    if (spouse.Father == queriedHero)
+                    {
+                        textObject = GameTexts.FindText(!Hero.MainHero.IsFemale ? "str_wife_fatherinlaw" : "str_husband_fatherinlaw", null);
+                        break;
+                    }
+                    else if (spouse.Mother == queriedHero)
+                    {
+                        textObject = GameTexts.FindText(Hero.MainHero.IsFemale ? "str_husband_motherinlaw" : "str_wife_motherinlaw", null);
+                        break;
+                    }
+                    else if (spouse.Siblings.Contains(queriedHero))
+                    {
+                        textObject = GameTexts.FindText(Hero.MainHero.IsFemale ? (queriedHero.IsFemale ? "str_husband_sisterinlaw" : "str_husband_brotherinlaw") : (queriedHero.IsFemale ? "str_wife_sisterinlaw" : "str_wife_brotherinlaw"), null);
+                        break;
+                    }
+                }
             }
 
             if (textObject != null)
             {
                 string text = textObject.ToString();
+                if (string.IsNullOrEmpty(text))
+                {
+                    return;
+                }
+
                 if (!char.IsLower(text[0]) != uppercaseFirst)
                 {
                     char[] array = text.ToCharArray();

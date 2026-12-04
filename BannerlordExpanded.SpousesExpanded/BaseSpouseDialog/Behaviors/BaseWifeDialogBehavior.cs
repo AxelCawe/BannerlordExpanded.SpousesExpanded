@@ -29,7 +29,7 @@ namespace BannerlordExpanded.SpousesExpanded.BaseSpouseDialog.Behaviors
                 () =>
                 {
 
-                    if (!SpousesExpandedUtil.IsPlayerSpouse(Hero.OneToOneConversationHero))
+                    if (Hero.OneToOneConversationHero == null || !SpousesExpandedUtil.IsPlayerSpouse(Hero.OneToOneConversationHero))
                         return false;
                     StringHelpers.SetCharacterProperties("SPOUSE", Hero.OneToOneConversationHero.CharacterObject, null, false);
                     return true;

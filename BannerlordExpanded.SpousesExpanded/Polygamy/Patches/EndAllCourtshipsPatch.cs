@@ -10,7 +10,7 @@ namespace BannerlordExpanded.SpousesExpanded.Polygamy.Patches
         [HarmonyPrefix]
         static bool Prefix(Hero forHero)
         {
-            return forHero == Hero.MainHero;
+            return forHero != Hero.MainHero;
         }
     }
 }
